@@ -4,6 +4,17 @@ HeartMAP Web Interface - Gradio app for Hugging Face Spaces deployment
 Comprehensive chamber-specific cardiac analysis platform
 """
 
+import os
+
+# Keep Gradio's local startup requests on the container's loopback interface.
+if os.getenv("SPACE_ID"):
+    for variable in ("NO_PROXY", "no_proxy"):
+        hosts = [host.strip() for host in os.environ.get(variable, "").split(",") if host.strip()]
+        for host in ("localhost", "127.0.0.1", "::1", "0.0.0.0"):
+            if host not in hosts:
+                hosts.append(host)
+        os.environ[variable] = ",".join(hosts)
+
 import gradio as gr
 import tempfile
 import sys
@@ -2609,8 +2620,12 @@ with gr.Blocks(
     """)
 
 if __name__ == "__main__":
-    # Launch with increased timeout and file size limits for large datasets
+    # Bind to the port used by Hugging Face Spaces.
     demo.queue(max_size=10).launch(
+        server_name="0.0.0.0",
+        server_port=7860,
+        share=False,
+        ssr_mode=False,
         max_file_size="10gb",  # Increased to 10GB for very large single-cell datasets (max: 100GB)
         show_error=True
     )

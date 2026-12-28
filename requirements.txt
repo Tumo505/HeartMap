@@ -27,4 +27,4 @@ ipywidgets
 # Utilities
 tqdm
 statsmodels
-gradio>=4.0.0
+gradio==5.49.1
